@@ -530,7 +530,7 @@ def model_predict(net, x_data, y_data, test_split=1):
         with torch.no_grad():
             x = x.cuda()
             # y = y.cuda()
-            output_bc = net(x,test_flag=True)[0]
+            output_bc = net(x)[0]
             if len(output_bc.shape) == 1:
                 output_bc.unsqueeze_(dim=0)
             out = output_bc.cpu().data.numpy()
@@ -571,13 +571,15 @@ def predict_tr_val_test(network, nb_classes, LABELS,
 
     loss_function = nn.CrossEntropyLoss()
 
-    for pred, X, y, mode in zip(
-            [pred_train, pred_valid, pred_test], [train_x, val_x, test_x], [train_y, val_y, test_y],
+    for logits, y, mode in zip(
+            [pred_train, pred_valid, pred_test], [train_y, val_y, test_y],
             ["train", "valid", "test"]
     ):
-        loss, acc = get_test_loss_acc(network_obj, loss_function, X, y, test_split)
-        pred = pred.argmax(axis=1)
-        # y is already the argmaxed category
+        # Reuse the same routing sample for every metric on this split.
+        loss = loss_function(torch.as_tensor(logits, dtype=torch.float32),
+                             torch.as_tensor(y, dtype=torch.long)).item()
+        pred = logits.argmax(axis=1)
+        acc = accuracy_score(y, pred)
         scores["logloss"][mode].append(loss)
         scores["accuracy"][mode].append(acc)
         scores["macro-precision"][mode].append(precision_score(y, pred, average="macro"))
@@ -711,6 +713,11 @@ def log_every_CV_score(logger, log_training_duration, scores, label2act, nb_clas
                 class_f1_result[label2act[class_id]] = per_class_f1
             logger.debug(f"per-class f1={round(class_f1_result)}")
 
+def _accuracy_std_pp(fold_accuracies):
+    """Population standard deviation of fold accuracies, in percentage points."""
+    return np.std(np.asarray(fold_accuracies, dtype=np.float64) * 100.0, ddof=0)
+
+
 def log_averaged_CV_scores(logger, log_training_duration, scores, label2act, nb_classes,SNR, CV_SPLITS=1):
     # Log Cross Validation Scores by averaging them
     logger.debug("---Cross Validation Averaged Scores---"+ str(SNR))
@@ -725,8 +732,7 @@ def log_averaged_CV_scores(logger, log_training_duration, scores, label2act, nb_
             if metric != "acc_std":
                 logger.debug(f"{metric}={round(np.mean(scores[metric][mode]))}")
             else:
-                metric_flag = "accuracy"
-                logger.debug(f"{metric}={round(np.var(scores[metric_flag][mode]))}")
+                logger.debug(f"{metric}={round(_accuracy_std_pp(scores['accuracy'][mode]))}")
 
         # log the average of "per_class_f1"
         class_f1_mat = scores["per_class_f1"][mode]
@@ -801,7 +807,7 @@ def save_classifiers_comparison(MODELS_COMP_LOG_DIR, CLASSIFIERS, classifier_nam
             if row != "acc_std" and row != "inference_time" and row != "training_time":
                 averaged_score_pd.loc[row][column] = np.mean(scores[row]["test"])
             elif row == "acc_std":
-                averaged_score_pd.loc[row][column] = np.std((np.array(scores["accuracy"]["test"])*100).tolist())
+                averaged_score_pd.loc[row, column] = _accuracy_std_pp(scores["accuracy"]["test"])
             elif row == "training_time":
                 averaged_score_pd.loc[row][column] = np.average(log_training_duration)
             elif row == "inference_time":

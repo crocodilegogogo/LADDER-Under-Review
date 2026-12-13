@@ -399,7 +399,10 @@ class LADDER(nn.Module):
         else:
             raise "Unknown classifier"
 
-    def forward(self, x, test_flag=False):
+    def forward(self, x, test_flag=None):
+        # Use hard routing in eval mode unless the caller explicitly overrides it.
+        if test_flag is None:
+            test_flag = not self.training
         
         batch_size  = x.shape[0]
         
