@@ -42,6 +42,7 @@ class Trainer(object):
                     
                     # initialize the dict for logging variables
                     test_preds, models, scores, log_training_duration = initialize_saving_variables()
+                    fold_inference_times = []
                     
                     # cycle CV folds
                     for fold_id, (train_index, test_index) in enumerate(cv.split(X, Y)):
@@ -99,8 +100,10 @@ class Trainer(object):
                                                                                                         fold_id,
                                                                                                         output_directory_models,
                                                                                                         args.test_split)
+                        fold_inference_times.append(inference_time)
                     
                     # log and save the testing CV scores, plot comfusion matrix
+                    inference_time = float(np.mean(fold_inference_times))
                     log_save_CV_scores(log_training_duration, inference_time, scores, label2act, ACT_LABELS,\
                                        nb_classes, SNR, args.CV_SPLITS, Y_test, LOG_DIR,\
                                        MODELS_COMP_LOG_DIR, args.CLASSIFIERS_all, classifier_name)

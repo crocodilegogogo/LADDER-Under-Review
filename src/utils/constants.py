@@ -48,12 +48,9 @@ def get_SEU_dataset_param(CUR_DIR, dataset_name):
     (filepath, _) = os.path.split(CUR_DIR)
     DATA_DIR = filepath + '//datasets//SEU//'
     MODELS_COMP_LOG_DIR = CUR_DIR + '//logs//' + dataset_name + '//classifiers_comparison//'
-    Fault_LABELS = ["Chipped_20_0","Chipped_30_2",
-                    "Health_20_0", "Health_30_2",
-                    "Miss_20_0", "Miss_30_2",
-                    "Root_20_0", "Root_30_2",
-                    "Surface_20_0"]
-    FaultID = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+    Fault_LABELS = ["Health", "Ball", "Combined", "Inner", "Outer",
+                    "Chipped", "Miss", "Root", "Surface"]
+    FaultID = list(range(len(Fault_LABELS)))
     nb_classes = len(FaultID)
     WINDOW_SIZE = 1024
     OVERLAP = 1024
