@@ -530,7 +530,7 @@ def model_predict(net, x_data, y_data, test_split=1):
         with torch.no_grad():
             x = x.cuda()
             # y = y.cuda()
-            output_bc = net(x)[0]
+            output_bc = net(x,test_flag=True)[0]
             if len(output_bc.shape) == 1:
                 output_bc.unsqueeze_(dim=0)
             out = output_bc.cpu().data.numpy()
