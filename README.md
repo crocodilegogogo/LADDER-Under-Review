@@ -14,7 +14,7 @@ LADDER is a data-adaptive time-frequency model for fault diagnosis from noisy vi
 
 ## Method Overview
 
-This paper proposes an **L**earnable w**A**velet **D**ecomposition network with a**D**aptiv**E** **R**outing* (**LADDER**) for rotating machinery fault diagnosis under noisy environment. The  experimental results on three public datasets with  different noise  intensities demonstrate the effectiveness of  the proposed method. The  contributions of this paper are summarized as follows:
+This paper proposes an **L**earnable w**A**velet **D**ecomposition network with a**D**aptiv**E** **R**outing* (**LADDER**) for rotating machinery fault diagnosis under noisy environment. The  experimental results on six  datasets with  different noise  intensities demonstrate the effectiveness of  the proposed method. The  contributions of this paper are summarized as follows:
 
 - We propose LADDER, a learnable wavelet decomposition network for noise-robust rotating machinery fault diagnosis, which comprises a lifting wavelet decomposition module and an adaptive decomposition routing.
 - We introduce a lifting wavelet decomposition module with learnable prediction and update operators, thereby enabling data-adaptive decomposition at each level.
