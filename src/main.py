@@ -1,5 +1,12 @@
-import logging
 import os
+
+os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
+os.environ["CUDA_VISIBLE_DEVICES"] = "1"
+
+import gc
+import torch
+
+import logging
 from typing import Dict
 
 import numpy as np
@@ -9,9 +16,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 from utils.constants import *
 from utils.utils import *
 
-os.environ["CUDA_DEVICE_ORDER"] = "PCI_BUS_ID"
-os.environ["CUDA_VISIBLE_DEVICES"] = "1"
-CUR_DIR = os.path.dirname(os.path.abspath(__file__))  # Path to current directory
+CUR_DIR = os.path.dirname(os.path.abspath(__file__))
 
 class Trainer(object):
     def __init__(self, args):
@@ -101,6 +106,12 @@ class Trainer(object):
                                                                                                         output_directory_models,
                                                                                                         args.test_split)
                         fold_inference_times.append(inference_time)
+                        
+                        # Release GPU memory after each fold
+                        del classifier
+                        gc.collect()
+                        if torch.cuda.is_available():
+                            torch.cuda.empty_cache()
                     
                     # log and save the testing CV scores, plot comfusion matrix
                     inference_time = float(np.mean(fold_inference_times))

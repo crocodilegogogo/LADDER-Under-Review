@@ -345,7 +345,6 @@ def get_test_loss_acc_lifting(net, loss_function, x_data, y_data, test_split=1):
 def get_test_loss_acc_lifting_gumbel(net, loss_function, x_data, y_data,test_flag=False, test_split=1):
     loss_sum_regu = torch.tensor(0)
     loss_sum_class = torch.tensor(0)
-    loss_sum_data = torch.tensor(0)
     true_sum_data = torch.tensor(0)
     torch_dataset = Data.TensorDataset(torch.FloatTensor(x_data), torch.tensor(y_data).long())
     data_loader = Data.DataLoader(dataset=torch_dataset,
@@ -358,25 +357,22 @@ def get_test_loss_acc_lifting_gumbel(net, loss_function, x_data, y_data,test_fla
             output_bc, regus = net(x, test_flag)
             # get loss
             loss_class = loss_function(output_bc, y)
-            loss_total = loss_class
-            # If no regularisation used, None inside regus
-            if regus[0]:
-                loss_regu = sum(regus)
-                loss_total += loss_regu
+            loss_regu = sum(r for r in regus if r is not None) if regus else 0.0
 
             if len(output_bc.shape) == 1:
                 output_bc.unsqueeze_(dim=0)
             pred_bc = torch.max(output_bc, 1)[1].data.cuda().squeeze()
             true_num_bc = torch.sum(pred_bc == y).data
-            loss_sum_data = loss_sum_data + loss_total
-            loss_sum_regu = loss_sum_regu + loss_regu
-            loss_sum_class = loss_sum_class + loss_class
+            # Weight each batch mean by its actual sample count, including the last batch.
+            batch_size = y.size(0)
+            loss_sum_regu = loss_sum_regu + loss_regu * batch_size
+            loss_sum_class = loss_sum_class + loss_class * batch_size
             true_sum_data = true_sum_data + true_num_bc
 
-    loss = loss_sum_data.data.item() / y_data.shape[0]
     acc = true_sum_data.data.item() / y_data.shape[0]
     loss_class = loss_sum_class.data.item() / y_data.shape[0]
     loss_regu = loss_sum_regu.data.item() / y_data.shape[0]
+    loss = loss_class + loss_regu
     return loss, acc, loss_class, loss_regu
 
 def save_models(net, output_directory_models,

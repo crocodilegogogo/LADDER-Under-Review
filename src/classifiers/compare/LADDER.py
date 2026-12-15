@@ -124,7 +124,7 @@ class LevelDAWN(nn.Module):
         return L, H, r
 
 def gumbel_softmax(x, dim, tau):
-    x = torch.softmax(x, dim=1)
+    # x = torch.softmax(x, dim=1)
     gumbels = torch.rand_like(x)
     while bool((gumbels == 0).sum() > 0):
         gumbels = torch.rand_like(x)
@@ -559,7 +559,7 @@ def train_op(network, EPOCH, BATCH_SIZE, LR,
                 loss_total = loss_total + loss_regu
             ###
             optimizer.zero_grad()
-            loss_total.backward(retain_graph=True)
+            loss_total.backward()
             optimizer.step()
 
         # test per epoch
