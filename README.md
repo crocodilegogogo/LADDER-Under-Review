@@ -23,18 +23,18 @@ This paper proposes a **L**earnable w**A**velet **D**ecomposition network with a
 
 ## Paper-Reported Results
 
-The following five-fold cross-validation accuracies are reported in the manuscript. Gaussian white noise is added at each matched train/test SNR.
+The table below shows mean accuracy (%) over five folds, as reported in Tables III and IV of the manuscript. Gaussian white noise is added at each matched train/test SNR.
 
 | Dataset | -10 dB | -8 dB | -6 dB | -4 dB | -2 dB | 0 dB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| CWRU | 89.33 | 94.30 | 98.23 | 99.17 | 99.73 | 99.83 |
-| XJTU | 80.00 | 90.89 | 96.41 | 98.91 | 99.53 | 99.90 |
-| SEU | 78.10 | 80.87 | 85.27 | 94.83 | 96.17 | 96.73 |
+| CWRU | 90.30 | 94.70 | 98.23 | 99.17 | 99.73 | 99.83 |
+| XJTU | 85.83 | 92.55 | 96.41 | 98.91 | 99.53 | 99.90 |
+| SEU | 79.27 | 83.20 | 85.27 | 94.83 | 96.17 | 96.73 |
 | MFPT | 97.12 | 98.51 | 98.52 | 98.65 | 99.50 | 99.91 |
-| PU | 61.45 | 68.52 | 74.74 | 76.40 | 81.89 | 89.39 |
-| IMS | 71.03 | 73.95 | 77.34 | 80.45 | 83.19 | 86.36 |
+| PU | 65.68 | 71.45 | 77.39 | 80.83 | 87.23 | 91.53 |
+| IMS | 71.03 | 73.95 | 77.99 | 80.45 | 83.19 | 86.36 |
 
-Across all 36 dataset-SNR settings, LADDER achieves a reported mean accuracy of **88.75%** and ranks first in 32 settings. The model contains approximately **98.24K parameters** for PU.
+Across all 36 dataset-SNR settings, LADDER achieves a mean accuracy of **89.72%**, ranking first in 33 settings and second in the remaining three. The model contains approximately **98.24K parameters** for PU.
 
 ## Repository Structure
 
@@ -79,7 +79,7 @@ Across all 36 dataset-SNR settings, LADDER achieves a reported mean accuracy of 
 
 ## Datasets
 
-All datasets can be **automatically** downloaded and extracted under the repository-level `datasets/` directory by the code. If a dataset fails to download, simply rerun the code to retry the download.
+All datasets can be **automatically** downloaded and extracted under the repository-level `datasets/` directory by the code. The default XJTU and PU downloads require a RAR extractor. IMS requires 7-Zip (`7z` or `7zz`) for its nested archive. A RAR-capable 7-Zip installation on your `PATH` supports all three. Retry transient network failures by rerunning the command.
 
 | CLI name | Dataset | Classes | Window | Samples used in paper | Source |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -134,12 +134,12 @@ datasets/
     └── 3rd_test/
 ```
 
-Keep the original filenames and directory names because several loaders infer labels or chronological order directly from them. In particular:
+Keep the filenames and directory names produced by the downloader because several loaders infer labels or chronological order directly from them. In particular:
 
-- CWRU `.mat` files must be placed directly in `datasets/CWRU_10/`; the loader uses drive-end variables containing `DE_time`.
+- For CWRU, use the default downloader to prepare 40 `.mat` files in `datasets/CWRU_10/` with the expected names (e.g., `1730-0.007-Ball.mat`). The loader uses 100 windows from the drive-end signal (`DE_time`) of each of 30 selected recordings.
 - XJTU CSV files must contain a `Horizontal_vibration_signals` column. The loader uses the last four chronologically numbered files from each bearing.
 - SEU expects the exact case-sensitive filenames used by the original `bearingset` and `gearset` archives.
-- IMS uses Bearing 1 from `2nd_test` and `3rd_test`; the first and last 10% of chronologically sorted files are labeled normal and faulty, respectively.
+- IMS uses the Bearing 1 channel from `2nd_test` and `3rd_test`. In each run, the first 10% of chronologically sorted files are labeled early-stage (class 0) and the last 10% are labeled end-of-run (class 1). The intervening files are excluded.
 - The current PU loader implements the 14 labels listed in `src/utils/constants.py`, with `K001` as the healthy category.
 
 ## Training LADDER
